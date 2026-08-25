@@ -1,7 +1,7 @@
 "use client";
 
-import StudentDashboardView from "@/modules/dashboard/components/StudentDashboardView";
+import UnifiedDashboardView from "@/modules/dashboard/components/UnifiedDashboardView";
 
 export default function StudentDashboardPage() {
-  return <StudentDashboardView />;
+  return <UnifiedDashboardView defaultTab="student" />;
 }

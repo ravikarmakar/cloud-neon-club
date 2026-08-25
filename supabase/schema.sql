@@ -16,10 +16,16 @@ CREATE TABLE IF NOT EXISTS "user" (
     "roles" TEXT[] NOT NULL DEFAULT ARRAY['student']::TEXT[],
     "department" TEXT DEFAULT 'Master of Computer Applications',
     "year" TEXT DEFAULT '1st Year',
+    "semester" TEXT DEFAULT 'Sem-1',
     "registrationId" TEXT,
+    "isApproved" BOOLEAN NOT NULL DEFAULT TRUE,
     "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Alter table snippet for existing database tables
+ALTER TABLE "user" ADD COLUMN IF NOT EXISTS "semester" TEXT DEFAULT 'Sem-1';
+ALTER TABLE "user" ADD COLUMN IF NOT EXISTS "isApproved" BOOLEAN NOT NULL DEFAULT TRUE;
 
 -- 2. Sessions Table
 CREATE TABLE IF NOT EXISTS "session" (

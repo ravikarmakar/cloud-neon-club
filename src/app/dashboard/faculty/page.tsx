@@ -1,7 +1,7 @@
 "use client";
 
-import FacultyDashboardView from "@/modules/dashboard/components/FacultyDashboardView";
+import UnifiedDashboardView from "@/modules/dashboard/components/UnifiedDashboardView";
 
 export default function FacultyDashboardPage() {
-  return <FacultyDashboardView />;
+  return <UnifiedDashboardView defaultTab="faculty" />;
 }

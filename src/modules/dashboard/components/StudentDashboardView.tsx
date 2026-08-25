@@ -56,8 +56,9 @@ export default function StudentDashboardView() {
   const user = session.user as any;
   const userRoles: string[] = Array.isArray(user.roles) ? user.roles : ["student"];
   const isStudent = hasRole(userRoles, "student");
+  const isSuperAdmin = hasRole(userRoles, "super_admin");
 
-  if (!isStudent) {
+  if (!isStudent && !isSuperAdmin) {
     return (
       <div className="min-h-screen bg-[#080c14] text-white flex flex-col justify-center items-center px-4 font-sans relative overflow-hidden">
         <div className="bg-[#0b1220] border border-amber-500/30 rounded-3xl p-8 max-w-md text-center shadow-2xl relative z-10">

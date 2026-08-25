@@ -17,6 +17,7 @@ export default function SignUpCard() {
   const [selectedRole, setSelectedRole] = useState<"student" | "faculty">("student");
   const [department, setDepartment] = useState("Master of Computer Applications");
   const [year, setYear] = useState("1st Year");
+  const [semester, setSemester] = useState("Sem-1");
   const [registrationId, setRegistrationId] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -32,7 +33,9 @@ export default function SignUpCard() {
         roles: [selectedRole],
         department,
         year,
+        semester,
         registrationId,
+        isApproved: selectedRole !== "faculty",
       });
 
       router.push(selectedRole === "faculty" ? "/dashboard/faculty" : "/dashboard/student");
@@ -202,8 +205,8 @@ export default function SignUpCard() {
             </div>
           </div>
 
-          {/* Department & Roll / ID */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Department, Semester & Roll / ID */}
+          <div className={`grid grid-cols-1 ${selectedRole === "student" ? "sm:grid-cols-3" : "sm:grid-cols-2"} gap-3`}>
             <div>
               <label className="block text-xs font-mono text-gray-300 uppercase tracking-wider mb-1.5">
                 Department
@@ -213,16 +216,34 @@ export default function SignUpCard() {
                 onChange={(e) => setDepartment(e.target.value)}
                 className="w-full bg-[#080c14]/90 border border-cyan-500/30 rounded-xl py-2.5 px-3 text-sm text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all"
               >
-                <option value="Master of Computer Applications">MCA (Master of Computer Apps)</option>
+                <option value="Master of Computer Applications">MCA (Computer Apps)</option>
                 <option value="Computer Science & Engineering">CSE (Computer Science)</option>
-                <option value="Information Technology">IT (Information Technology)</option>
+                <option value="Information Technology">IT (Information Tech)</option>
                 <option value="Faculty of Computer Studies">Faculty of Computer Studies</option>
               </select>
             </div>
 
+            {selectedRole === "student" && (
+              <div>
+                <label className="block text-xs font-mono text-gray-300 uppercase tracking-wider mb-1.5">
+                  Semester
+                </label>
+                <select
+                  value={semester}
+                  onChange={(e) => setSemester(e.target.value)}
+                  className="w-full bg-[#080c14]/90 border border-cyan-500/30 rounded-xl py-2.5 px-3 text-sm text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all"
+                >
+                  <option value="Sem-1">Sem-1 (Default)</option>
+                  <option value="Sem-2">Sem-2</option>
+                  <option value="Sem-3">Sem-3</option>
+                  <option value="Sem-4">Sem-4</option>
+                </select>
+              </div>
+            )}
+
             <div>
               <label className="block text-xs font-mono text-gray-300 uppercase tracking-wider mb-1.5">
-                {selectedRole === "faculty" ? "Faculty ID Number" : "Student Roll / Reg. ID"}
+                {selectedRole === "faculty" ? "Faculty ID" : "Roll / Reg. ID"}
               </label>
               <div className="relative">
                 <IdCard className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-cyan-400/70" />
@@ -230,7 +251,7 @@ export default function SignUpCard() {
                   type="text"
                   value={registrationId}
                   onChange={(e) => setRegistrationId(e.target.value)}
-                  placeholder={selectedRole === "faculty" ? "e.g. FAC-2025-012" : "e.g. MCA-2025-042"}
+                  placeholder={selectedRole === "faculty" ? "FAC-2025-012" : "MCA-2025-042"}
                   className="w-full bg-[#080c14]/90 border border-cyan-500/30 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all"
                 />
               </div>

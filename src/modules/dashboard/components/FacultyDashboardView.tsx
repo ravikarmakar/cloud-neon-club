@@ -7,6 +7,7 @@ import { useAuthSession } from "@/modules/auth/hooks/useAuthSession";
 import { useSignOutMutation } from "@/modules/auth/hooks/useSignOutMutation";
 import Navbar from "@/shared/components/Navbar";
 import Footer from "@/shared/components/Footer";
+import FacultyPendingApprovalView from "./FacultyPendingApprovalView";
 import {
   FileCheck,
   BookOpen,
@@ -56,8 +57,18 @@ export default function FacultyDashboardView() {
   const user = session.user as any;
   const userRoles: string[] = Array.isArray(user.roles) ? user.roles : ["student"];
   const isFaculty = hasRole(userRoles, "faculty");
+  const isSuperAdmin = hasRole(userRoles, "super_admin");
+  const isApproved = user?.isApproved !== false;
 
-  if (!isFaculty) {
+  // Gatekeeper: Render dedicated status view for unapproved faculty members
+  if (isFaculty && !isApproved && !isSuperAdmin) {
+    if (typeof window !== "undefined" && !window.location.pathname.startsWith("/status")) {
+      router.push("/status/pending-verification");
+    }
+    return <FacultyPendingApprovalView user={user} onRefresh={() => router.refresh()} />;
+  }
+
+  if (!isFaculty && !isSuperAdmin) {
     return (
       <div className="min-h-screen bg-[#080c14] text-white flex flex-col justify-center items-center px-4 font-sans relative overflow-hidden">
         <div className="bg-[#0b1220] border border-amber-500/30 rounded-3xl p-8 max-w-md text-center shadow-2xl relative z-10">

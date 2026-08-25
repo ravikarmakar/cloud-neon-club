@@ -10,7 +10,9 @@ export interface SignUpParams {
   roles: string[];
   department: string;
   year: string;
+  semester: string;
   registrationId: string;
+  isApproved?: boolean;
 }
 
 export function useSignUpMutation() {
@@ -25,7 +27,9 @@ export function useSignUpMutation() {
         roles: params.roles,
         department: params.department,
         year: params.year,
+        semester: params.semester,
         registrationId: params.registrationId,
+        isApproved: params.isApproved ?? true,
         callbackURL: "/dashboard",
       } as any);
 

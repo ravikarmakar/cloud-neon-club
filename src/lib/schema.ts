@@ -10,7 +10,9 @@ export const user = pgTable("user", {
   roles: text("roles").array().notNull().default(["student"]),
   department: text("department").default("Master of Computer Applications"),
   year: text("year").default("1st Year"),
+  semester: text("semester").default("Sem-1"),
   registrationId: text("registrationId"),
+  isApproved: boolean("isApproved").notNull().default(true),
   createdAt: timestamp("createdAt").notNull().defaultNow(),
   updatedAt: timestamp("updatedAt").notNull().defaultNow(),
 });
@@ -55,6 +57,17 @@ export const verification = pgTable("verification", {
   identifier: text("identifier").notNull(),
   value: text("value").notNull(),
   expiresAt: timestamp("expiresAt").notNull(),
+  createdAt: timestamp("createdAt").notNull().defaultNow(),
+  updatedAt: timestamp("updatedAt").notNull().defaultNow(),
+});
+
+// 5. Dynamic Custom Role Table
+export const customRole = pgTable("custom_role", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
+  color: text("color").notNull().default("cyan"),
+  description: text("description"),
   createdAt: timestamp("createdAt").notNull().defaultNow(),
   updatedAt: timestamp("updatedAt").notNull().defaultNow(),
 });

@@ -34,8 +34,18 @@ export const auth = betterAuth({
         defaultValue: "1st Year",
         required: false,
       },
+      semester: {
+        type: "string",
+        defaultValue: "Sem-1",
+        required: false,
+      },
       registrationId: {
         type: "string",
+        required: false,
+      },
+      isApproved: {
+        type: "boolean",
+        defaultValue: true,
         required: false,
       },
     },

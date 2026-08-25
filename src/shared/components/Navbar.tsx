@@ -1,11 +1,25 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { hasRole } from "@/lib/auth-client";
+import { hasRole, formatRoleName, getRoleBadgeStyle, getRoleDashboardPath } from "@/lib/auth-client";
 import { useAuthSession } from "@/modules/auth/hooks/useAuthSession";
 import { useSignOutMutation } from "@/modules/auth/hooks/useSignOutMutation";
-import { Cloud, Menu, X, Sparkles, LogOut, LayoutDashboard, LogIn } from "lucide-react";
+import {
+  Cloud,
+  Menu,
+  X,
+  Sparkles,
+  LogOut,
+  LayoutDashboard,
+  LogIn,
+  ChevronDown,
+  GraduationCap,
+  Building,
+  ShieldAlert,
+  Mail,
+  User,
+} from "lucide-react";
 
 interface NavbarProps {
   onOpenJoinModal?: () => void;
@@ -14,6 +28,9 @@ interface NavbarProps {
 export default function Navbar({ onOpenJoinModal }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
   const { data: session } = useAuthSession();
   const signOutMutation = useSignOutMutation();
 
@@ -29,8 +46,22 @@ export default function Navbar({ onOpenJoinModal }: NavbarProps) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Close avatar dropdown menu on outside click
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setAvatarMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   const user = session?.user as any;
   const userRoles: string[] = Array.isArray(user?.roles) ? user.roles : ["student"];
+  const isStudent = hasRole(userRoles, "student");
+  const isFaculty = hasRole(userRoles, "faculty");
+  const isSuperAdmin = hasRole(userRoles, "super_admin");
 
   return (
     <header
@@ -78,51 +109,135 @@ export default function Navbar({ onOpenJoinModal }: NavbarProps) {
             </Link>
           </nav>
 
-          {/* Action CTA / User Profile Dropdown */}
+          {/* Action CTA / Avatar Dropdown */}
           <div className="hidden md:flex items-center gap-4">
             {session && user ? (
-              <div className="flex items-center gap-3">
-                <Link
-                  href="/dashboard"
-                  className="flex items-center gap-2.5 px-4 py-2 rounded-xl bg-[#0b1220] border border-cyan-500/30 hover:border-cyan-400 transition-all text-xs font-mono font-semibold"
-                >
-                  <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-cyan-400 to-purple-500 text-black flex items-center justify-center font-bold text-xs">
-                    {user.name ? user.name.charAt(0).toUpperCase() : "U"}
-                  </div>
-                  <span className="text-white">{user.name}</span>
-                  <div className="flex gap-1">
-                    {hasRole(userRoles, "student") && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] bg-cyan-500/20 text-cyan-400 border border-cyan-400/30">
-                        Student
-                      </span>
-                    )}
-                    {hasRole(userRoles, "faculty") && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] bg-purple-500/20 text-purple-400 border border-purple-400/30">
-                        Faculty
-                      </span>
-                    )}
-                    {hasRole(userRoles, "super_admin") && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] bg-amber-500/20 text-amber-400 border border-amber-400/30 font-mono font-bold">
-                        Super Admin
-                      </span>
-                    )}
-                  </div>
-                </Link>
-                <Link
-                  href="/dashboard"
-                  className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 hover:bg-cyan-500/20 transition-all"
-                  title="Dashboard"
-                >
-                  <LayoutDashboard className="w-4 h-4" />
-                </Link>
+              <div className="relative" ref={dropdownRef}>
+                {/* Avatar Toggle Button */}
                 <button
-                  onClick={() => signOutMutation.mutate()}
-                  disabled={signOutMutation.isPending}
-                  className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 transition-all disabled:opacity-50"
-                  title="Sign Out"
+                  onClick={() => setAvatarMenuOpen(!avatarMenuOpen)}
+                  className="flex items-center gap-2 p-1.5 pr-2.5 rounded-full bg-[#0b1220] border border-cyan-500/30 hover:border-cyan-400 focus:outline-none transition-all shadow-[0_0_15px_rgba(0,243,255,0.15)] group"
+                  aria-label="User account menu"
                 >
-                  <LogOut className="w-4 h-4" />
+                  {user.image ? (
+                    <img
+                      src={user.image}
+                      alt={user.name || "User Avatar"}
+                      className="w-9 h-9 rounded-full object-cover border border-cyan-400"
+                    />
+                  ) : (
+                    <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-400 via-cyan-500 to-purple-600 text-black font-bold font-mono text-sm flex items-center justify-center shadow-inner">
+                      {user.name ? user.name.charAt(0).toUpperCase() : "U"}
+                    </div>
+                  )}
+                  <ChevronDown
+                    className={`w-4 h-4 text-cyan-400 transition-transform duration-200 ${
+                      avatarMenuOpen ? "rotate-180" : ""
+                    }`}
+                  />
                 </button>
+
+                {/* Dropdown Menu */}
+                {avatarMenuOpen && (
+                  <div className="absolute right-0 mt-3 w-72 bg-[#0b1220]/95 backdrop-blur-xl border border-cyan-500/30 rounded-2xl p-4 shadow-[0_10px_40px_rgba(0,0,0,0.6)] z-50 font-sans animate-fadeIn">
+                    {/* User Info Header with Name and Email */}
+                    <div className="pb-3 border-b border-gray-800">
+                      <div className="flex items-center gap-3 mb-2">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-400 via-cyan-500 to-purple-600 text-black font-bold font-mono text-base flex items-center justify-center shrink-0">
+                          {user.name ? user.name.charAt(0).toUpperCase() : "U"}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h4 className="font-mono text-sm font-bold text-white truncate">
+                            {user.name}
+                          </h4>
+                          <p className="text-xs text-gray-400 truncate flex items-center gap-1">
+                            <Mail className="w-3 h-3 text-cyan-400 shrink-0" />
+                            {user.email}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Dynamic Role Badges */}
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {userRoles.map((roleSlug) => {
+                          const style = getRoleBadgeStyle(roleSlug);
+                          return (
+                            <span
+                              key={roleSlug}
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold ${style.bg} ${style.text} border ${style.border}`}
+                            >
+                              {formatRoleName(roleSlug)}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Dynamic Menu Options */}
+                    <div className="py-2 space-y-1 font-mono text-xs">
+                      <Link
+                        href="/dashboard"
+                        onClick={() => setAvatarMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-gray-200 hover:text-white hover:bg-cyan-500/10 transition-colors"
+                      >
+                        <LayoutDashboard className="w-4 h-4 text-cyan-400" />
+                        Main Dashboard
+                      </Link>
+
+                      <Link
+                        href="/profile"
+                        onClick={() => setAvatarMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-gray-200 hover:text-white hover:bg-cyan-500/10 transition-colors"
+                      >
+                        <User className="w-4 h-4 text-purple-400" />
+                        My Profile & Settings
+                      </Link>
+
+                      {isSuperAdmin && (
+                        <Link
+                          href="/dashboard/admin"
+                          onClick={() => setAvatarMenuOpen(false)}
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-amber-400 font-bold bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-colors"
+                        >
+                          <ShieldAlert className="w-4 h-4 text-amber-400" />
+                          Admin Dashbaord
+                        </Link>
+                      )}
+
+                      {userRoles.map((roleSlug) => {
+                        if (roleSlug === "super_admin") return null;
+                        const path = getRoleDashboardPath(roleSlug);
+                        const style = getRoleBadgeStyle(roleSlug);
+                        return (
+                          <Link
+                            key={roleSlug}
+                            href={path}
+                            onClick={() => setAvatarMenuOpen(false)}
+                            className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-gray-200 hover:text-white hover:bg-cyan-500/10 transition-colors"
+                          >
+                            <ShieldAlert className={`w-4 h-4 ${style.text}`} />
+                            {formatRoleName(roleSlug)} Portal
+                          </Link>
+                        );
+                      })}
+                    </div>
+
+                    {/* Logout Option */}
+                    <div className="pt-2 border-t border-gray-800">
+                      <button
+                        onClick={() => {
+                          setAvatarMenuOpen(false);
+                          signOutMutation.mutate();
+                        }}
+                        disabled={signOutMutation.isPending}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-red-400 hover:bg-red-500/10 font-mono text-xs font-semibold transition-colors disabled:opacity-50"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        Sign Out
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="flex items-center gap-3">
@@ -197,14 +312,27 @@ export default function Navbar({ onOpenJoinModal }: NavbarProps) {
           </Link>
 
           {session && user ? (
-            <div className="pt-2 space-y-2">
+            <div className="pt-2 space-y-3">
+              <div className="p-3 bg-[#0b1220] border border-cyan-500/20 rounded-2xl flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-400 to-purple-600 text-black font-bold font-mono text-sm flex items-center justify-center shrink-0">
+                  {user.name ? user.name.charAt(0).toUpperCase() : "U"}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="font-mono text-xs font-bold text-white truncate">{user.name}</div>
+                  <div className="text-[11px] text-gray-400 truncate flex items-center gap-1">
+                    <Mail className="w-3 h-3 text-cyan-400 shrink-0" />
+                    {user.email}
+                  </div>
+                </div>
+              </div>
+
               <Link
                 href="/dashboard"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-mono text-xs font-semibold text-black bg-cyan-400"
+                className="w-full flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-mono text-xs font-semibold text-black bg-cyan-400"
               >
                 <LayoutDashboard className="w-4 h-4" />
-                MY DASHBOARD ({user.name})
+                Main Dashboard
               </Link>
               <button
                 onClick={() => {

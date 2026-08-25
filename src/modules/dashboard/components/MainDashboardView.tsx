@@ -2,22 +2,26 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { hasRole } from "@/lib/auth-client";
+import {
+  hasRole,
+  formatRoleName,
+  getRoleBadgeStyle,
+  getRoleDashboardPath,
+  getRoleDescription,
+} from "@/lib/auth-client";
 import { useAuthSession } from "@/modules/auth/hooks/useAuthSession";
 import { useSignOutMutation } from "@/modules/auth/hooks/useSignOutMutation";
 import Navbar from "@/shared/components/Navbar";
 import Footer from "@/shared/components/Footer";
 import {
   ShieldCheck,
-  GraduationCap,
-  Building,
   Mail,
   IdCard,
   LogOut,
   ArrowRight,
   CheckCircle2,
   Lock,
-  ShieldAlert,
+  Sparkles,
 } from "lucide-react";
 
 export default function MainDashboardView() {
@@ -73,9 +77,6 @@ export default function MainDashboardView() {
 
   const user = session.user as any;
   const userRoles: string[] = Array.isArray(user.roles) ? user.roles : ["student"];
-  const isStudent = hasRole(userRoles, "student");
-  const isFaculty = hasRole(userRoles, "faculty");
-  const isSuperAdmin = hasRole(userRoles, "super_admin");
 
   return (
     <div className="min-h-screen bg-[#080c14] text-white flex flex-col font-sans relative overflow-hidden">
@@ -98,24 +99,19 @@ export default function MainDashboardView() {
                   <h1 className="text-xl sm:text-3xl font-mono font-extrabold text-white">
                     {user.name}
                   </h1>
-                  {isStudent && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-400/40">
-                      <GraduationCap className="w-3.5 h-3.5" />
-                      Student
-                    </span>
-                  )}
-                  {isFaculty && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-purple-500/10 text-purple-400 border border-purple-400/40">
-                      <Building className="w-3.5 h-3.5" />
-                      Faculty
-                    </span>
-                  )}
-                  {isSuperAdmin && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-semibold bg-amber-500/10 text-amber-400 border border-amber-400/40">
-                      <ShieldAlert className="w-3.5 h-3.5" />
-                      Super Admin
-                    </span>
-                  )}
+                  {/* Dynamic Role Badges */}
+                  {userRoles.map((roleSlug) => {
+                    const style = getRoleBadgeStyle(roleSlug);
+                    return (
+                      <span
+                        key={roleSlug}
+                        className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-mono font-semibold ${style.bg} ${style.text} border ${style.border}`}
+                      >
+                        <Sparkles className="w-3 h-3" />
+                        {formatRoleName(roleSlug)}
+                      </span>
+                    );
+                  })}
                 </div>
                 <p className="text-gray-300 text-xs sm:text-sm flex items-center gap-2">
                   <Mail className="w-4 h-4 text-cyan-400/70" />
@@ -139,97 +135,73 @@ export default function MainDashboardView() {
         <div className="mb-8">
           <h2 className="text-lg font-mono font-bold text-white mb-4 flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-cyan-400" />
-            Your Role Dashboards
+            Your Assigned Role Portals
           </h2>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {isStudent && (
-              <Link
-                href="/dashboard/student"
-                className="group bg-[#0b1220] border border-cyan-500/30 hover:border-cyan-400 rounded-3xl p-6 transition-all shadow-[0_0_25px_rgba(0,243,255,0.05)] hover:shadow-[0_0_35px_rgba(0,243,255,0.15)] flex flex-col justify-between"
-              >
-                <div>
-                  <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-400/30 flex items-center justify-center text-cyan-400 mb-4 group-hover:scale-110 transition-transform">
-                    <GraduationCap className="w-6 h-6" />
-                  </div>
-                  <h3 className="text-xl font-mono font-bold text-white mb-1 group-hover:text-cyan-400 transition-colors">
-                    Student Member Dashboard →
-                  </h3>
-                  <p className="text-gray-400 text-xs sm:text-sm">
-                    Access MCA hackathons, learning tracks, and cloud lab credentials.
-                  </p>
-                </div>
-                <div className="mt-6 pt-4 border-t border-gray-800 flex items-center justify-between font-mono text-xs text-cyan-400 font-bold">
-                  <span>Enter Student Portal</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </Link>
-            )}
+            {userRoles.map((roleSlug) => {
+              const path = getRoleDashboardPath(roleSlug);
+              const style = getRoleBadgeStyle(roleSlug);
+              const roleTitle = formatRoleName(roleSlug);
+              const description = getRoleDescription(roleSlug);
 
-            {isFaculty && (
-              <Link
-                href="/dashboard/faculty"
-                className="group bg-[#0b1220] border border-purple-500/30 hover:border-purple-400 rounded-3xl p-6 transition-all shadow-[0_0_25px_rgba(168,85,247,0.05)] hover:shadow-[0_0_35px_rgba(168,85,247,0.15)] flex flex-col justify-between"
-              >
-                <div>
-                  <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-400/30 flex items-center justify-center text-purple-400 mb-4 group-hover:scale-110 transition-transform">
-                    <Building className="w-6 h-6" />
+              return (
+                <Link
+                  key={roleSlug}
+                  href={path}
+                  className={`group bg-[#0b1220] border ${style.border} rounded-3xl p-6 transition-all shadow-lg hover:shadow-[0_0_30px_rgba(0,243,255,0.15)] flex flex-col justify-between`}
+                >
+                  <div>
+                    <div className={`w-12 h-12 rounded-2xl ${style.bg} border ${style.border} flex items-center justify-center ${style.text} mb-4 group-hover:scale-110 transition-transform`}>
+                      <Sparkles className="w-6 h-6" />
+                    </div>
+                    <h3 className={`text-xl font-mono font-bold text-white mb-1 group-hover:${style.text} transition-colors`}>
+                      {roleTitle} Portal →
+                    </h3>
+                    <p className="text-gray-400 text-xs sm:text-sm">
+                      {description}
+                    </p>
                   </div>
-                  <h3 className="text-xl font-mono font-bold text-white mb-1 group-hover:text-purple-400 transition-colors">
-                    Faculty Advisor Dashboard →
-                  </h3>
-                  <p className="text-gray-400 text-xs sm:text-sm">
-                    Review student proposals, evaluate project submissions, and direct MCA events.
-                  </p>
-                </div>
-                <div className="mt-6 pt-4 border-t border-gray-800 flex items-center justify-between font-mono text-xs text-purple-400 font-bold">
-                  <span>Enter Faculty Portal</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </Link>
-            )}
-
-            {isSuperAdmin && (
-              <Link
-                href="/dashboard/admin"
-                className="group bg-[#0b1220] border border-amber-500/30 hover:border-amber-400 rounded-3xl p-6 transition-all shadow-[0_0_25px_rgba(251,191,36,0.05)] hover:shadow-[0_0_35px_rgba(251,191,36,0.15)] flex flex-col justify-between"
-              >
-                <div>
-                  <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-400/30 flex items-center justify-center text-amber-400 mb-4 group-hover:scale-110 transition-transform">
-                    <ShieldAlert className="w-6 h-6" />
+                  <div className={`mt-6 pt-4 border-t border-gray-800 flex items-center justify-between font-mono text-xs ${style.text} font-bold`}>
+                    <span>Enter {roleTitle} Console</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </div>
-                  <h3 className="text-xl font-mono font-bold text-white mb-1 group-hover:text-amber-400 transition-colors">
-                    Super Admin Console →
-                  </h3>
-                  <p className="text-gray-400 text-xs sm:text-sm">
-                    Full platform governance, user role management, system health, and database audits.
-                  </p>
-                </div>
-                <div className="mt-6 pt-4 border-t border-gray-800 flex items-center justify-between font-mono text-xs text-amber-400 font-bold">
-                  <span>Enter Super Admin Portal</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </Link>
-            )}
+                </Link>
+              );
+            })}
           </div>
         </div>
 
         {/* Account Details Card */}
         <div className="bg-[#0b1220] border border-cyan-500/20 rounded-3xl p-6 shadow-xl space-y-4">
-          <h3 className="text-base font-mono font-bold text-white flex items-center gap-2 border-b border-gray-800 pb-3">
-            <IdCard className="w-5 h-5 text-cyan-400" />
-            Member Account Info
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div className="flex items-center justify-between border-b border-gray-800 pb-3">
+            <h3 className="text-base font-mono font-bold text-white flex items-center gap-2">
+              <IdCard className="w-5 h-5 text-cyan-400" />
+              Member Account Info
+            </h3>
+            <Link
+              href="/profile"
+              className="px-3.5 py-1.5 rounded-xl font-mono text-xs font-bold text-cyan-400 bg-cyan-500/10 border border-cyan-400/30 hover:bg-cyan-500/20 transition-all flex items-center gap-1.5"
+            >
+              Edit Profile Details →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs">
             <div className="bg-[#080c14] p-3.5 rounded-xl border border-gray-800">
               <span className="text-gray-400 block font-mono uppercase text-[10px] mb-1">Registration ID</span>
               <span className="font-semibold text-white">{user.registrationId || "MCA-2026-MEMBER"}</span>
             </div>
             <div className="bg-[#080c14] p-3.5 rounded-xl border border-gray-800">
-              <span className="text-gray-400 block font-mono uppercase text-[10px] mb-1">Department</span>
+              <span className="text-gray-400 block font-mono uppercase text-[10px] mb-1">Course / Dept</span>
               <span className="font-semibold text-white">{user.department || "Master of Computer Applications"}</span>
             </div>
             <div className="bg-[#080c14] p-3.5 rounded-xl border border-gray-800">
-              <span className="text-gray-400 block font-mono uppercase text-[10px] mb-1">Session Security</span>
+              <span className="text-gray-400 block font-mono uppercase text-[10px] mb-1">Semester</span>
+              <span className="font-semibold text-cyan-400 font-mono">{user.semester || "Sem-1"}</span>
+            </div>
+            <div className="bg-[#080c14] p-3.5 rounded-xl border border-gray-800">
+              <span className="text-gray-400 block font-mono uppercase text-[10px] mb-1">Status</span>
               <span className="font-semibold text-emerald-400 flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Authenticated
               </span>

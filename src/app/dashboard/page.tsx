@@ -1,7 +1,7 @@
 "use client";
 
-import MainDashboardView from "@/modules/dashboard/components/MainDashboardView";
+import UnifiedDashboardView from "@/modules/dashboard/components/UnifiedDashboardView";
 
 export default function DashboardPage() {
-  return <MainDashboardView />;
+  return <UnifiedDashboardView defaultTab="overview" />;
 }
