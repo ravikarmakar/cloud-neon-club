@@ -30,6 +30,8 @@ export const metadata: Metadata = {
   authors: [{ name: "Cloud Neon Club Executive Council" }],
 };
 
+import QueryProvider from "@/shared/providers/query-provider";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -38,7 +40,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable} dark scroll-smooth`}>
       <body suppressHydrationWarning className="bg-background text-foreground antialiased selection:bg-neon-cyan/30 selection:text-white">
-        {children}
+        <QueryProvider>{children}</QueryProvider>
       </body>
     </html>
   );

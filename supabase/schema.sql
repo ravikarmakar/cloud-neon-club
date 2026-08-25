@@ -6,7 +6,7 @@
 -- Enable UUID extension if needed
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
--- 1. Users Table (With Multi-Role Array & MCA Student/Faculty Metadata)
+-- 1. Users Table (With Multi-Role Array: 'student', 'faculty', 'super_admin')
 CREATE TABLE IF NOT EXISTS "user" (
     "id" TEXT PRIMARY KEY,
     "name" TEXT NOT NULL,

@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
-import Domains from "@/components/Domains";
-import Events from "@/components/Events";
-import Team from "@/components/Team";
-import FAQ from "@/components/FAQ";
-import Footer from "@/components/Footer";
-import JoinModal from "@/components/JoinModal";
-import About from "@/components/About";
+import Navbar from "@/shared/components/Navbar";
+import Footer from "@/shared/components/Footer";
+import Hero from "@/modules/landing/components/Hero";
+import About from "@/modules/landing/components/About";
+import Domains from "@/modules/landing/components/Domains";
+import Events from "@/modules/landing/components/Events";
+import Team from "@/modules/landing/components/Team";
+import FAQ from "@/modules/landing/components/FAQ";
+import JoinModal from "@/modules/landing/components/JoinModal";
 
 export default function Home() {
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
