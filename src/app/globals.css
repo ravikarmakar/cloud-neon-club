@@ -4,16 +4,36 @@
 
 @layer base {
   :root {
-    --background: 8 12 20;
-    --foreground: 243 244 246;
+    --background: #f8fafc;
+    --foreground: #0f172a;
+    --card-bg: rgba(255, 255, 255, 0.85);
+    --card-hover-bg: rgba(241, 245, 249, 0.95);
+    --grid-color: rgba(0, 0, 0, 0.04);
+  }
+
+  .dark {
+    --background: #080c14;
+    --foreground: #f3f4f6;
+    --card-bg: rgba(17, 24, 39, 0.7);
+    --card-hover-bg: rgba(30, 41, 59, 0.8);
+    --grid-color: rgba(255, 255, 255, 0.03);
   }
 
   body {
-    background-color: #080c14;
-    color: #f3f4f6;
+    background-color: var(--background);
+    color: var(--foreground);
     font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
   }
+}
+
+/* ─── Background Grid Pattern ─── */
+.bg-neon-grid {
+  background-image: 
+    linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 /* ─── Neon Glow Utilities ─── */
@@ -21,8 +41,16 @@
   text-shadow: 0 0 10px rgba(0, 243, 255, 0.7), 0 0 20px rgba(0, 243, 255, 0.4), 0 0 30px rgba(0, 243, 255, 0.2);
 }
 
+.light .neon-glow-cyan {
+  text-shadow: 0 0 8px rgba(2, 132, 199, 0.4);
+}
+
 .neon-glow-purple {
   text-shadow: 0 0 10px rgba(168, 85, 247, 0.7), 0 0 20px rgba(168, 85, 247, 0.4), 0 0 30px rgba(168, 85, 247, 0.2);
+}
+
+.light .neon-glow-purple {
+  text-shadow: 0 0 8px rgba(147, 51, 234, 0.4);
 }
 
 .neon-glow-pink {
@@ -39,24 +67,44 @@
 
 /* ─── Glassmorphism ─── */
 .glass-panel {
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.05);
+}
+
+.dark .glass-panel {
+  background: rgba(15, 23, 42, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
 }
 
 .glass-panel-interactive {
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.08);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.05);
 }
 
 .glass-panel-interactive:hover {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(2, 132, 199, 0.5);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px -10px rgba(2, 132, 199, 0.25);
+}
+
+.dark .glass-panel-interactive {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+.dark .glass-panel-interactive:hover {
   background: rgba(30, 41, 59, 0.75);
   border-color: rgba(0, 243, 255, 0.4);
-  transform: translateY(-4px);
   box-shadow: 0 10px 30px -10px rgba(0, 243, 255, 0.25);
 }
 
@@ -86,6 +134,22 @@
 .text-shimmer {
   background: linear-gradient(
     120deg,
+    #0284c7 0%,
+    #7c3aed 25%,
+    #0284c7 50%,
+    #7c3aed 75%,
+    #0284c7 100%
+  );
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 4s linear infinite;
+}
+
+.dark .text-shimmer {
+  background: linear-gradient(
+    120deg,
     #00f3ff 0%,
     #a855f7 25%,
     #00f3ff 50%,
@@ -96,7 +160,6 @@
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: shimmer 4s linear infinite;
 }
 
 @keyframes shimmer {
@@ -107,8 +170,14 @@
 /* ─── Gradient Border Card ─── */
 .gradient-border {
   position: relative;
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(255, 255, 255, 0.9);
   border-radius: 1.5rem;
+  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.05);
+}
+
+.dark .gradient-border {
+  background: rgba(15, 23, 42, 0.65);
+  box-shadow: none;
 }
 
 .gradient-border::before {
@@ -117,7 +186,7 @@
   inset: 0;
   padding: 1px;
   border-radius: 1.5rem;
-  background: linear-gradient(135deg, rgba(0,243,255,0.3), rgba(168,85,247,0.3), rgba(255,0,127,0.1));
+  background: linear-gradient(135deg, rgba(2,132,199,0.3), rgba(124,58,237,0.3), rgba(219,39,119,0.15));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -125,7 +194,15 @@
   transition: all 0.4s ease;
 }
 
+.dark .gradient-border::before {
+  background: linear-gradient(135deg, rgba(0,243,255,0.3), rgba(168,85,247,0.3), rgba(255,0,127,0.1));
+}
+
 .gradient-border:hover::before {
+  background: linear-gradient(135deg, rgba(2,132,199,0.6), rgba(124,58,237,0.6), rgba(219,39,119,0.3));
+}
+
+.dark .gradient-border:hover::before {
   background: linear-gradient(135deg, rgba(0,243,255,0.6), rgba(168,85,247,0.6), rgba(255,0,127,0.3));
 }
 
@@ -191,13 +268,24 @@
   background: linear-gradient(
     115deg,
     transparent 40%,
+    rgba(255,255,255,0.08) 45%,
+    rgba(255,255,255,0.15) 50%,
+    rgba(255,255,255,0.08) 55%,
+    transparent 60%
+  );
+  transform: translateX(-100%);
+  transition: transform 0.8s ease;
+}
+
+.dark .card-shine::after {
+  background: linear-gradient(
+    115deg,
+    transparent 40%,
     rgba(255,255,255,0.04) 45%,
     rgba(255,255,255,0.08) 50%,
     rgba(255,255,255,0.04) 55%,
     transparent 60%
   );
-  transform: translateX(-100%);
-  transition: transform 0.8s ease;
 }
 
 .card-shine:hover::after {
@@ -208,6 +296,10 @@
 .typewriter-cursor::after {
   content: '|';
   animation: blink 1s step-end infinite;
+  color: #0284c7;
+}
+
+.dark .typewriter-cursor::after {
   color: #00f3ff;
 }
 
@@ -221,11 +313,17 @@
   width: 8px;
 }
 ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+.dark ::-webkit-scrollbar-track {
   background: #080c14;
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #0e7490, #7c3aed);
+  background: linear-gradient(180deg, #0284c7, #7c3aed);
   border-radius: 4px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #0e7490, #7c3aed);
 }
 ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, #00f3ff, #a855f7);
@@ -233,6 +331,10 @@
 
 /* ─── Selection ─── */
 ::selection {
+  background: rgba(0, 243, 255, 0.3);
+  color: #0f172a;
+}
+.dark ::selection {
   background: rgba(0, 243, 255, 0.3);
   color: #fff;
 }

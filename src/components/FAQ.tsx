@@ -36,15 +36,19 @@ export default function FAQ() {
   ];
 
   return (
-    <section id="faq" ref={sectionRef} className="py-24 relative bg-[#080c14] border-t border-gray-900">
+    <section
+      id="faq"
+      ref={sectionRef}
+      className="py-24 relative bg-slate-100/60 dark:bg-[#080c14] border-t border-slate-200 dark:border-gray-900 transition-colors duration-300"
+    >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center space-y-4 mb-16 fade-in-up">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md glass-panel text-neon-cyan text-xs font-mono">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md glass-panel text-cyan-600 dark:text-neon-cyan text-xs font-mono">
             <HelpCircle className="w-3.5 h-3.5" />
             <span>GOT QUESTIONS?</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-mono font-extrabold text-white">
+          <h2 className="text-3xl sm:text-5xl font-mono font-extrabold text-slate-900 dark:text-white">
             Frequently Asked{" "}
             <span className="text-shimmer">
               Questions
@@ -60,22 +64,28 @@ export default function FAQ() {
               <div
                 key={index}
                 className={`fade-in-up gradient-border overflow-hidden transition-all duration-300 ${
-                  isOpen ? "shadow-[0_0_20px_rgba(0,243,255,0.1)]" : ""
+                  isOpen ? "shadow-md dark:shadow-[0_0_20px_rgba(0,243,255,0.1)]" : ""
                 }`}
               >
                 <button
                   onClick={() => setOpenIndex(isOpen ? null : index)}
-                  className="w-full p-6 text-left flex items-center justify-between font-mono text-sm sm:text-base font-bold text-white hover:text-neon-cyan transition-colors gap-4"
+                  className="w-full p-6 text-left flex items-center justify-between font-mono text-sm sm:text-base font-bold text-slate-900 dark:text-white hover:text-cyan-600 dark:hover:text-neon-cyan transition-colors gap-4"
                 >
                   <span className="flex items-center gap-3">
-                    <span className={`text-xs font-mono w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${isOpen ? 'bg-neon-cyan/20 text-neon-cyan' : 'bg-slate-800 text-gray-400'} transition-colors`}>
-                      {String(index + 1).padStart(2, '0')}
+                    <span
+                      className={`text-xs font-mono w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
+                        isOpen
+                          ? "bg-cyan-500/20 text-cyan-600 dark:text-neon-cyan"
+                          : "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-gray-400"
+                      } transition-colors`}
+                    >
+                      {String(index + 1).padStart(2, "0")}
                     </span>
                     {faq.q}
                   </span>
                   <ChevronDown
                     className={`w-5 h-5 shrink-0 transition-transform duration-300 ${
-                      isOpen ? "rotate-180 text-neon-cyan" : "text-gray-400"
+                      isOpen ? "rotate-180 text-cyan-600 dark:text-neon-cyan" : "text-slate-400 dark:text-gray-400"
                     }`}
                   />
                 </button>
@@ -85,7 +95,7 @@ export default function FAQ() {
                     isOpen ? "max-h-40 opacity-100" : "max-h-0 opacity-0"
                   }`}
                 >
-                  <div className="px-6 pb-6 text-sm text-gray-300 font-sans leading-relaxed border-t border-gray-800/50 pt-4 pl-[3.75rem]">
+                  <div className="px-6 pb-6 text-sm text-slate-600 dark:text-gray-300 font-sans leading-relaxed border-t border-slate-200 dark:border-gray-800/50 pt-4 pl-[3.75rem]">
                     {faq.a}
                   </div>
                 </div>

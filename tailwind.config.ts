@@ -10,11 +10,11 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "#080c14",
-        foreground: "#f3f4f6",
+        background: "var(--background)",
+        foreground: "var(--foreground)",
         card: {
-          DEFAULT: "rgba(17, 24, 39, 0.7)",
-          hover: "rgba(30, 41, 59, 0.8)",
+          DEFAULT: "var(--card-bg)",
+          hover: "var(--card-hover-bg)",
         },
         neon: {
           cyan: "#00f3ff",
@@ -33,8 +33,13 @@ const config: Config = {
         "glow-cyan": "glowCyan 3s ease-in-out infinite alternate",
         "glow-purple": "glowPurple 3s ease-in-out infinite alternate",
         "float": "float 6s ease-in-out infinite",
+        "fadeIn": "fadeIn 0.2s ease-out forwards",
       },
       keyframes: {
+        fadeIn: {
+          "0%": { opacity: "0", transform: "translateY(-6px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
         glowCyan: {
           "0%": { boxShadow: "0 0 15px rgba(0, 243, 255, 0.2)" },
           "100%": { boxShadow: "0 0 35px rgba(0, 243, 255, 0.6)" },
@@ -50,7 +55,6 @@ const config: Config = {
       },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
-        "neon-grid": "linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)",
       },
     },
   },
