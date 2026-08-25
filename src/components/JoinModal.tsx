@@ -57,7 +57,11 @@ export default function JoinModal({ isOpen, onClose }: JoinModalProps) {
                 Join <span className="text-neon-cyan">Cloud Neon</span> Club
               </h2>
               <p className="text-xs text-gray-400 font-sans">
-                Fill out the form below. Membership is open to all MCA students. Let&apos;s make your college life awesome!
+                Fill out the form below or{" "}
+                <a href="/auth/signup" className="text-cyan-400 hover:underline font-semibold font-mono">
+                  create an official account
+                </a>{" "}
+                to save your member profile in the Supabase Cloud database!
               </p>
             </div>
 
