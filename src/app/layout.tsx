@@ -38,8 +38,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable} dark scroll-smooth`}>
-      <body suppressHydrationWarning className="bg-background text-foreground antialiased selection:bg-neon-cyan/30 selection:text-white">
+    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable} dark scroll-smooth max-w-full overflow-x-hidden`}>
+      <body suppressHydrationWarning className="bg-background text-foreground antialiased selection:bg-neon-cyan/30 selection:text-white max-w-full overflow-x-hidden">
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>

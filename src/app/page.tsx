@@ -15,12 +15,12 @@ export default function Home() {
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#080c14] text-white flex flex-col font-sans">
+    <div className="min-h-screen bg-[#080c14] text-white flex flex-col font-sans max-w-full overflow-x-hidden">
       {/* Header */}
       <Navbar onOpenJoinModal={() => setIsJoinModalOpen(true)} />
 
       {/* Main Content */}
-      <main className="flex-grow">
+      <main className="flex-grow max-w-full overflow-x-hidden">
         {/* Hero Section */}
         <Hero onOpenJoinModal={() => setIsJoinModalOpen(true)} />
 
