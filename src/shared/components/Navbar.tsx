@@ -195,12 +195,12 @@ export default function Navbar({ onOpenJoinModal }: NavbarProps) {
 
                       {isSuperAdmin && (
                         <Link
-                          href="/dashboard/admin"
+                          href="/dashboard/super-admin"
                           onClick={() => setAvatarMenuOpen(false)}
                           className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-amber-400 font-bold bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-colors"
                         >
                           <ShieldAlert className="w-4 h-4 text-amber-400" />
-                          Admin Dashbaord
+                          Super Admin Console
                         </Link>
                       )}
 

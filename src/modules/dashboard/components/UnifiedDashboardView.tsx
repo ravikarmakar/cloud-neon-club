@@ -12,6 +12,7 @@ import { useAuthSession } from "@/modules/auth/hooks/useAuthSession";
 import { useSignOutMutation } from "@/modules/auth/hooks/useSignOutMutation";
 import { useUpdateProfileMutation } from "@/modules/profile/hooks/useUpdateProfileMutation";
 import FacultyPendingApprovalView from "./FacultyPendingApprovalView";
+import DashboardSidebar, { NavItem } from "@/shared/components/DashboardSidebar";
 import {
   Cloud,
   LayoutDashboard,
@@ -73,7 +74,6 @@ export default function UnifiedDashboardView({ defaultTab = "overview" }: Unifie
 
   const [activeTab, setActiveTab] = useState<string>(defaultTab);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   // Profile Form & Roles
   const user = session?.user as any;
@@ -242,187 +242,86 @@ export default function UnifiedDashboardView({ defaultTab = "overview" }: Unifie
     return <FacultyPendingApprovalView user={user} onRefresh={refetchSession} />;
   }
 
+  // Sidebar configuration
+  const navItems: NavItem[] = [
+    {
+      id: "overview",
+      label: "Overview",
+      icon: LayoutDashboard,
+      accentColor: isFaculty ? "purple" : "cyan",
+    },
+    {
+      id: "student",
+      label: "Student Workspace",
+      icon: GraduationCap,
+      accentColor: "cyan",
+      hidden: !isStudent,
+    },
+    {
+      id: "faculty",
+      label: "Faculty Advisor Portal",
+      icon: Building,
+      accentColor: "purple",
+      hidden: !isFaculty,
+    },
+    {
+      id: "profile",
+      label: "My Profile & Settings",
+      icon: User,
+      accentColor: isFaculty ? "purple" : "cyan",
+    },
+  ];
+
+  const sidebarBrand = {
+    title: (
+      <>
+        CLOUD <span className={isFaculty ? "text-purple-400" : "text-cyan-400"}>NEON</span>
+      </>
+    ),
+    icon: Cloud,
+    href: "/",
+    accentColor: isFaculty ? ("purple" as const) : ("cyan" as const),
+  };
+
+  const sidebarUser = {
+    name: user.name || "User",
+    email: user.email || "",
+    badge: isFaculty ? "Faculty" : "Student",
+    badgeColor: isFaculty ? ("purple" as const) : ("cyan" as const),
+    menuItems: [
+      {
+        label: "My Profile & Settings",
+        icon: <User className={`w-4 h-4 ${isFaculty ? "text-purple-400" : "text-cyan-400"}`} />,
+        onClick: () => setActiveTab("profile"),
+      },
+      ...(isSuperAdmin
+        ? [
+            {
+              label: "Super Admin Console →",
+              icon: <ShieldAlert className="w-4 h-4 text-amber-400" />,
+              href: "/dashboard/super-admin",
+              variant: "amber" as const,
+            },
+          ]
+        : []),
+    ],
+    onSignOut: handleSignOut,
+    isSigningOut: signOutMutation.isPending,
+  };
+
   return (
     <div className="min-h-screen bg-[#080c14] text-white flex font-sans overflow-hidden">
-      {/* ========================================================= */}
-      {/* LEFT SIDEBAR LAYOUT                                       */}
-      {/* ========================================================= */}
-      <aside
-        className={`fixed lg:static top-0 left-0 bottom-0 z-50 w-72 bg-[#0b1220]/95 backdrop-blur-xl border-r border-cyan-500/20 flex flex-col justify-between transition-transform duration-300 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        }`}
-      >
-        <div>
-          {/* Brand Header */}
-          <div className="p-6 border-b border-gray-800/80 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-3 group">
-              <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-purple-600 p-[1px] shadow-[0_0_15px_rgba(0,243,255,0.4)]">
-                <div className="w-full h-full bg-[#080c14] rounded-[11px] flex items-center justify-center">
-                  <Cloud className="w-4 h-4 text-cyan-400" />
-                </div>
-              </div>
-              <span className="font-mono text-base font-bold tracking-tight text-white">
-                CLOUD <span className="text-cyan-400">NEON</span>
-              </span>
-            </Link>
-            <button
-              onClick={() => setSidebarOpen(false)}
-              className="lg:hidden text-gray-400 hover:text-white"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+      <DashboardSidebar
+        brand={sidebarBrand}
+        items={navItems}
+        activeId={activeTab}
+        onSelectId={(id) => setActiveTab(id)}
+        user={sidebarUser}
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        theme={isFaculty ? "purple" : "cyan"}
+      />
 
-          {/* Sidebar Menu Items */}
-          <nav className="px-3 py-4 space-y-1.5 font-mono text-xs">
-            <button
-              onClick={() => {
-                setActiveTab("overview");
-                setSidebarOpen(false);
-              }}
-              className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all ${
-                activeTab === "overview"
-                  ? "bg-cyan-500/15 border border-cyan-400/40 text-cyan-400 font-bold shadow-[0_0_15px_rgba(0,243,255,0.15)]"
-                  : "text-gray-300 hover:text-white hover:bg-gray-800/60"
-              }`}
-            >
-              <LayoutDashboard className="w-4 h-4 text-cyan-400" />
-              Overview
-            </button>
-
-            {isStudent && (
-              <button
-                onClick={() => {
-                  setActiveTab("student");
-                  setSidebarOpen(false);
-                }}
-                className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all ${
-                  activeTab === "student"
-                    ? "bg-cyan-500/15 border border-cyan-400/40 text-cyan-400 font-bold shadow-[0_0_15px_rgba(0,243,255,0.15)]"
-                    : "text-gray-300 hover:text-white hover:bg-gray-800/60"
-                }`}
-              >
-                <GraduationCap className="w-4 h-4 text-cyan-400" />
-                Student Workspace
-              </button>
-            )}
-
-            {isFaculty && (
-              <button
-                onClick={() => {
-                  setActiveTab("faculty");
-                  setSidebarOpen(false);
-                }}
-                className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all ${
-                  activeTab === "faculty"
-                    ? "bg-purple-500/15 border border-purple-400/40 text-purple-400 font-bold shadow-[0_0_15px_rgba(168,85,247,0.15)]"
-                    : "text-gray-300 hover:text-white hover:bg-gray-800/60"
-                }`}
-              >
-              </button>
-            )}
-
-            <button
-              onClick={() => {
-                setActiveTab("profile");
-                setSidebarOpen(false);
-              }}
-              className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all ${
-                activeTab === "profile"
-                  ? "bg-cyan-500/15 border border-cyan-400/40 text-cyan-400 font-bold shadow-[0_0_15px_rgba(0,243,255,0.15)]"
-                  : "text-gray-300 hover:text-white hover:bg-gray-800/60"
-              }`}
-            >
-              <User className="w-4 h-4 text-cyan-400" />
-              My Profile & Settings
-            </button>
-          </nav>
-        </div>
-
-        {/* Sidebar Footer User Account Button & Menu */}
-        <div className="p-4 border-t border-gray-800/80 relative">
-          {/* User Account Menu Popup Modal */}
-          {userMenuOpen && (
-            <div className="absolute bottom-16 left-4 right-4 bg-[#0d1526] border border-cyan-500/30 rounded-2xl p-2 shadow-[0_0_30px_rgba(0,0,0,0.9)] z-50 space-y-1 font-mono text-xs animate-fadeIn">
-              <div className="px-3 py-2 border-b border-gray-800">
-                <p className="font-bold text-white truncate">{user.name}</p>
-                <p className="text-[10px] text-gray-400 truncate">{user.email}</p>
-              </div>
-
-              <button
-                onClick={() => {
-                  setUserMenuOpen(false);
-                  setActiveTab("profile");
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-gray-200 hover:text-white hover:bg-cyan-500/10 transition-colors text-left"
-              >
-                <User className="w-4 h-4 text-purple-400" />
-                My Profile & Settings
-              </button>
-
-              {isSuperAdmin && (
-                <Link
-                  href="/dashboard/admin"
-                  onClick={() => setUserMenuOpen(false)}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-amber-400 font-bold hover:bg-amber-500/15 transition-colors text-left"
-                >
-                  <ShieldAlert className="w-4 h-4 text-amber-400" />
-                  Super Admin Console →
-                </Link>
-              )}
-
-              <div className="border-t border-gray-800 my-1" />
-
-              <button
-                onClick={() => {
-                  setUserMenuOpen(false);
-                  handleSignOut();
-                }}
-                disabled={signOutMutation.isPending}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-red-400 hover:bg-red-500/15 font-bold transition-colors text-left disabled:opacity-50"
-              >
-                <LogOut className="w-4 h-4" />
-                Sign Out
-              </button>
-            </div>
-          )}
-
-          {/* User Account Trigger Button */}
-          <button
-            onClick={() => setUserMenuOpen(!userMenuOpen)}
-            className="w-full bg-[#080c14] hover:bg-[#0c1220] border border-cyan-500/20 hover:border-cyan-500/40 p-2.5 rounded-2xl flex items-center transition-all group"
-          >
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-400 to-purple-600 text-black font-bold font-mono text-xs flex items-center justify-center shrink-0">
-                {user.name ? user.name.charAt(0).toUpperCase() : "U"}
-              </div>
-              <div className="min-w-0 text-left flex-1">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="font-mono text-xs font-bold text-white truncate group-hover:text-cyan-400 transition-colors">
-                    {user.name}
-                  </span>
-                  {isFaculty ? (
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-purple-500/15 text-purple-400 border border-purple-400/40 shrink-0">
-                      Faculty
-                    </span>
-                  ) : (
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-cyan-500/15 text-cyan-400 border border-cyan-400/40 shrink-0">
-                      Student
-                    </span>
-                  )}
-                </div>
-                <span className="text-[10px] font-mono text-gray-400 block truncate mt-0.5">
-                  {user.email}
-                </span>
-              </div>
-            </div>
-          </button>
-        </div>
-      </aside>
-
-      {/* ========================================================= */}
-      {/* MAIN DASHBOARD CONTENT AREA                               */}
-      {/* ========================================================= */}
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto h-screen">
         {/* Mobile Header Bar */}
         <header className="lg:hidden bg-[#0b1220] border-b border-cyan-500/20 p-4 flex items-center justify-between">
@@ -637,9 +536,6 @@ export default function UnifiedDashboardView({ defaultTab = "overview" }: Unifie
             </div>
           )}
 
-          {/* ======================================================= */}
-          {/* TAB 3: FACULTY ADVISOR PORTAL                            */}
-          {/* ======================================================= */}
           {activeTab === "faculty" && (
             <div className="space-y-8 animate-fadeIn">
               {/* UNAPPROVED FACULTY STATUS SCREEN */}

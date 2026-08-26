@@ -6,48 +6,28 @@ import Link from "next/link";
 import { useAuthSession } from "@/modules/auth/hooks/useAuthSession";
 import { useSignOutMutation } from "@/modules/auth/hooks/useSignOutMutation";
 import UserDirectoryTable from "@/shared/components/UserDirectoryTable";
+import DashboardSidebar, { NavItem } from "@/shared/components/DashboardSidebar";
+import { useSuperAdminDirectories } from "../hooks/useSuperAdminDirectories";
+import { useSuperAdminRoles } from "../hooks/useSuperAdminRoles";
 import {
   ShieldAlert,
-  Users,
   Building,
   GraduationCap,
   Sparkles,
   Database,
-  KeyRound,
-  MoreVertical,
-  Search,
-  Check,
   Clock,
   User,
-  LogOut,
   RefreshCw,
   LayoutDashboard,
   Activity,
   Plus,
   ShieldCheck,
-  AlertTriangle,
   Lock,
-  Cloud,
-  Mail,
-  X,
-  CheckCircle2,
-  Sliders,
   Menu,
   ArrowRight,
-  ChevronUp,
+  CheckCircle2,
+  X,
 } from "lucide-react";
-
-interface UserDirectoryRecord {
-  id: string;
-  name: string;
-  email: string;
-  department: string;
-  semester: string;
-  registrationId: string;
-  roles: string[];
-  isApproved?: boolean;
-  createdAt: string;
-}
 
 export default function SuperAdminDashboardView() {
   const router = useRouter();
@@ -56,124 +36,41 @@ export default function SuperAdminDashboardView() {
 
   const [activeSection, setActiveSection] = useState<"overview" | "faculty" | "students" | "roles" | "audit">("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-
-  // User Directories State
-  const [facultyList, setFacultyList] = useState<UserDirectoryRecord[]>([]);
-  const [studentList, setStudentList] = useState<UserDirectoryRecord[]>([]);
-  const [loadingDirectory, setLoadingDirectory] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [actionMsg, setActionMsg] = useState<string | null>(null);
-
-  // 3-Dots dropdown open state
-  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
-
-  // Dynamic Custom Roles State
-  const [customRoles, setCustomRoles] = useState<Array<{ name: string; slug: string; color: string; desc: string }>>([
-    { name: "Super Admin", slug: "super_admin", color: "amber", desc: "Full administrative control and user verification permissions" },
-    { name: "Faculty Advisor", slug: "faculty", color: "purple", desc: "Project evaluations, student approvals, and workshop direction" },
-    { name: "Student Member", slug: "student", color: "cyan", desc: "Access to hackathons, cloud labs, and project submissions" },
-    { name: "Lab Coordinator", slug: "lab_coordinator", color: "emerald", desc: "Manages AWS and Kubernetes sandbox credentials" },
-  ]);
-
-  const [newRoleName, setNewRoleName] = useState("");
-  const [newRoleDesc, setNewRoleDesc] = useState("");
-  const [newRoleColor, setNewRoleColor] = useState("cyan");
 
   const user = session?.user as any;
   const userRoles: string[] = Array.isArray(user?.roles) ? user.roles : ["student"];
   const isSuperAdmin = userRoles.includes("super_admin") || user?.email === "ravikarmkar94475@gmail.com";
 
-  // Fetch full user directory
-  const fetchUserDirectories = async () => {
-    setLoadingDirectory(true);
-    try {
-      const res = await fetch("/api/admin/users");
-      const data = await res.json();
-      if (data.facultyList) setFacultyList(data.facultyList);
-      if (data.studentList) setStudentList(data.studentList);
-    } catch (err) {
-      console.error("Failed to fetch user directory", err);
-    } finally {
-      setLoadingDirectory(false);
-    }
-  };
+  // Super Admin Module Custom Hooks
+  const {
+    facultyList,
+    studentList,
+    loadingDirectory,
+    actionMsg,
+    setActionMsg,
+    pendingFacultyCount,
+    fetchUserDirectories,
+    handleFacultyAction,
+  } = useSuperAdminDirectories(isSuperAdmin);
 
-  const fetchCustomRoles = async () => {
-    try {
-      const res = await fetch("/api/admin/roles");
-      const data = await res.json();
-      if (data.roles && Array.isArray(data.roles)) {
-        setCustomRoles(
-          data.roles.map((r: any) => ({
-            name: r.name,
-            slug: r.slug,
-            color: r.color || "cyan",
-            desc: r.description || "Custom dynamically generated role",
-          }))
-        );
-      }
-    } catch (err) {
-      console.error("Failed to fetch custom roles", err);
-    }
-  };
+  const {
+    customRoles,
+    newRoleName,
+    setNewRoleName,
+    newRoleDesc,
+    setNewRoleDesc,
+    newRoleColor,
+    setNewRoleColor,
+    fetchCustomRoles,
+    handleCreateCustomRole,
+  } = useSuperAdminRoles(isSuperAdmin, (msg) => setActionMsg(msg));
 
   useEffect(() => {
     if (isSuperAdmin) {
       fetchUserDirectories();
       fetchCustomRoles();
     }
-  }, [isSuperAdmin]);
-
-  const handleFacultyAction = async (userId: string, action: "approve" | "revoke") => {
-    setActionMsg(null);
-    setOpenDropdownId(null);
-    try {
-      const res = await fetch("/api/admin/users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, action }),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setActionMsg(data.message);
-        fetchUserDirectories();
-      }
-    } catch (err: any) {
-      setActionMsg(err.message || "Failed to process faculty action.");
-    }
-  };
-
-  const handleCreateCustomRole = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newRoleName.trim()) return;
-
-    const slug = newRoleName.toLowerCase().replace(/\s+/g, "_");
-    
-    try {
-      const res = await fetch("/api/admin/roles", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: newRoleName,
-          description: newRoleDesc,
-          color: newRoleColor,
-        }),
-      });
-      const data = await res.json();
-
-      setCustomRoles((prev) => [
-        ...prev.filter((r) => r.slug !== slug),
-        { name: newRoleName, slug, color: newRoleColor, desc: newRoleDesc || "Custom dynamically generated role" },
-      ]);
-
-      setNewRoleName("");
-      setNewRoleDesc("");
-      setActionMsg(data.message || `New custom role '${newRoleName}' (${slug}) saved to database!`);
-    } catch (err: any) {
-      setActionMsg(err.message || "Failed to save dynamic role to database");
-    }
-  };
+  }, [isSuperAdmin, fetchUserDirectories, fetchCustomRoles]);
 
   const handleSignOut = async () => {
     await signOutMutation.mutateAsync();
@@ -212,220 +109,89 @@ export default function SuperAdminDashboardView() {
     );
   }
 
-  // Filtered lists
-  const filteredFaculty = facultyList.filter(
-    (f) =>
-      f.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      f.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (f.registrationId && f.registrationId.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  // Sidebar navigation configuration
+  const navItems: NavItem[] = [
+    {
+      id: "overview",
+      label: "Overview",
+      icon: LayoutDashboard,
+      accentColor: "amber",
+    },
+    {
+      id: "faculty",
+      label: "Faculty Directory",
+      icon: Building,
+      accentColor: "amber",
+    },
+    {
+      id: "students",
+      label: "Student Directory",
+      icon: GraduationCap,
+      accentColor: "amber",
+    },
+    {
+      id: "roles",
+      label: "Dynamic Roles & RBAC",
+      icon: Sparkles,
+      accentColor: "amber",
+    },
+    {
+      id: "audit",
+      label: "Security Audit Stream",
+      icon: Clock,
+      accentColor: "amber",
+    },
+  ];
 
-  const filteredStudents = studentList.filter(
-    (s) =>
-      s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      s.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (s.registrationId && s.registrationId.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  const sidebarBrand = {
+    title: (
+      <>
+        SUPER <span className="text-amber-400">ADMIN</span>
+      </>
+    ),
+    subtitle: "Command Center",
+    icon: ShieldAlert,
+    href: "/dashboard",
+    accentColor: "amber" as const,
+  };
 
-  const pendingFacultyCount = facultyList.filter((f) => f.isApproved === false).length;
+  const sidebarUser = {
+    name: user.name || "Super Admin",
+    email: user.email || "",
+    avatar: "👑",
+    badge: "Admin",
+    badgeColor: "amber" as const,
+    menuItems: [
+      {
+        label: "My Profile & Settings",
+        icon: <User className="w-4 h-4 text-cyan-400" />,
+        href: "/profile",
+      },
+      {
+        label: "Standard Member Hub",
+        icon: <LayoutDashboard className="w-4 h-4 text-purple-400" />,
+        href: "/dashboard",
+      },
+    ],
+    onSignOut: handleSignOut,
+    isSigningOut: signOutMutation.isPending,
+  };
 
   return (
     <div className="min-h-screen bg-[#06080e] text-white flex font-sans overflow-hidden selection:bg-amber-500 selection:text-black">
-      {/* ========================================================= */}
-      {/* SUPER ADMIN DEDICATED LEFT SIDEBAR                        */}
-      {/* ========================================================= */}
-      <aside
-        className={`fixed lg:static top-0 left-0 bottom-0 z-50 w-72 bg-[#090d16]/95 backdrop-blur-2xl border-r border-amber-500/20 flex flex-col justify-between transition-transform duration-300 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        }`}
-      >
-        <div>
-          {/* Super Admin Command Header */}
-          <div className="p-6 border-b border-gray-800/80 flex items-center justify-between">
-            <Link href="/dashboard" className="flex items-center gap-3 group">
-              <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-amber-600 p-[1px] shadow-[0_0_20px_rgba(251,191,36,0.4)]">
-                <div className="w-full h-full bg-[#06080e] rounded-[11px] flex items-center justify-center">
-                  <ShieldAlert className="w-5 h-5 text-amber-400" />
-                </div>
-              </div>
-              <div>
-                <span className="font-mono text-sm font-bold tracking-wider text-white block">
-                  SUPER <span className="text-amber-400">ADMIN</span>
-                </span>
-                <span className="text-[10px] font-mono text-gray-400 tracking-tight">Command Center</span>
-              </div>
-            </Link>
-            <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-gray-400 hover:text-white">
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+      {/* Dynamic Reusable Sidebar */}
+      <DashboardSidebar
+        brand={sidebarBrand}
+        items={navItems}
+        activeId={activeSection}
+        onSelectId={(id) => setActiveSection(id as any)}
+        user={sidebarUser}
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        theme="amber"
+      />
 
-          {/* Sidebar Command Items */}
-          <nav className="px-3 py-4 space-y-1.5 font-mono text-xs">
-            <button
-              onClick={() => {
-                setActiveSection("overview");
-                setSidebarOpen(false);
-              }}
-              className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl transition-all ${
-                activeSection === "overview"
-                  ? "bg-amber-500/15 border border-amber-400/40 text-amber-400 font-bold shadow-[0_0_15px_rgba(251,191,36,0.15)]"
-                  : "text-gray-300 hover:text-white hover:bg-gray-800/60"
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <LayoutDashboard className="w-4 h-4 text-amber-400" />
-                Overview
-              </div>
-              <Activity className="w-3.5 h-3.5 text-emerald-400" />
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveSection("faculty");
-                setSidebarOpen(false);
-              }}
-              className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl transition-all ${
-                activeSection === "faculty"
-                  ? "bg-purple-500/15 border border-purple-400/40 text-purple-400 font-bold shadow-[0_0_15px_rgba(168,85,247,0.15)]"
-                  : "text-gray-300 hover:text-white hover:bg-gray-800/60"
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <Building className="w-4 h-4 text-purple-400" />
-                Faculty Directory
-              </div>
-              {pendingFacultyCount > 0 && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-500 text-black font-bold animate-pulse">
-                  {pendingFacultyCount}
-                </span>
-              )}
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveSection("students");
-                setSidebarOpen(false);
-              }}
-              className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl transition-all ${
-                activeSection === "students"
-                  ? "bg-cyan-500/15 border border-cyan-400/40 text-cyan-400 font-bold shadow-[0_0_15px_rgba(0,243,255,0.15)]"
-                  : "text-gray-300 hover:text-white hover:bg-gray-800/60"
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <GraduationCap className="w-4 h-4 text-cyan-400" />
-                Student Directory
-              </div>
-              <span className="text-gray-500 text-[10px]">{studentList.length}</span>
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveSection("roles");
-                setSidebarOpen(false);
-              }}
-              className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all ${
-                activeSection === "roles"
-                  ? "bg-amber-500/15 border border-amber-400/40 text-amber-400 font-bold shadow-[0_0_15px_rgba(251,191,36,0.15)]"
-                  : "text-gray-300 hover:text-white hover:bg-gray-800/60"
-              }`}
-            >
-              <Sparkles className="w-4 h-4 text-amber-400" />
-              Dynamic Roles & RBAC
-            </button>
-
-            <button
-              onClick={() => {
-                setActiveSection("audit");
-                setSidebarOpen(false);
-              }}
-              className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all ${
-                activeSection === "audit"
-                  ? "bg-amber-500/15 border border-amber-400/40 text-amber-400 font-bold shadow-[0_0_15px_rgba(251,191,36,0.15)]"
-                  : "text-gray-300 hover:text-white hover:bg-gray-800/60"
-              }`}
-            >
-              <Clock className="w-4 h-4 text-amber-400" />
-              Security Audit Stream
-            </button>
-          </nav>
-        </div>
-
-        {/* Sidebar Footer Actions */}
-        <div className="p-4 border-t border-gray-800/80 space-y-2 relative">
-          {/* User Account Menu Popup Modal */}
-          {userMenuOpen && (
-            <div className="absolute bottom-24 left-4 right-4 bg-[#0e1629] border border-amber-500/40 rounded-2xl p-2 shadow-[0_0_35px_rgba(0,0,0,0.9)] z-50 space-y-1 font-mono text-xs animate-fadeIn">
-              <div className="px-3 py-2 border-b border-gray-800">
-                <p className="font-bold text-white truncate">{user.name}</p>
-                <p className="text-[10px] text-amber-400 font-bold truncate">👑 Super Admin</p>
-              </div>
-
-              <Link
-                href="/profile"
-                onClick={() => setUserMenuOpen(false)}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-gray-200 hover:text-white hover:bg-amber-500/15 transition-colors text-left"
-              >
-                <User className="w-4 h-4 text-cyan-400" />
-                My Profile & Settings
-              </Link>
-
-              <Link
-                href="/dashboard"
-                onClick={() => setUserMenuOpen(false)}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-gray-300 hover:bg-gray-800 transition-colors text-left"
-              >
-                <LayoutDashboard className="w-4 h-4 text-purple-400" />
-                Standard Member Hub
-              </Link>
-
-              <div className="border-t border-gray-800 my-1" />
-
-              <button
-                onClick={() => {
-                  setUserMenuOpen(false);
-                  handleSignOut();
-                }}
-                disabled={signOutMutation.isPending}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-red-400 hover:bg-red-500/15 font-bold transition-colors text-left disabled:opacity-50"
-              >
-                <LogOut className="w-4 h-4" />
-                Sign Out
-              </button>
-            </div>
-          )}
-
-          {/* User Account Trigger Button */}
-          <button
-            onClick={() => setUserMenuOpen(!userMenuOpen)}
-            className="w-full bg-[#080c14] hover:bg-[#0c1220] border border-amber-500/30 hover:border-amber-500/50 p-2.5 rounded-2xl flex items-center transition-all group"
-          >
-            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-400 to-amber-600 text-black font-bold font-mono text-xs flex items-center justify-center shrink-0 shadow-[0_0_10px_rgba(251,191,36,0.3)]">
-                👑
-              </div>
-              <div className="min-w-0 text-left flex-1">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="font-mono text-xs font-bold text-white truncate group-hover:text-amber-400 transition-colors">
-                    {user.name}
-                  </span>
-                  <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-amber-500/15 text-amber-400 border border-amber-400/40 shrink-0">
-                    Admin
-                  </span>
-                </div>
-                <span className="text-[10px] font-mono text-gray-400 block truncate mt-0.5">
-                  {user.email}
-                </span>
-              </div>
-            </div>
-          </button>
-        </div>
-      </aside>
-
-      {/* ========================================================= */}
-      {/* MAIN SUPER ADMIN COMMAND WORKSPACE                        */}
-      {/* ========================================================= */}
+      {/* MAIN SUPER ADMIN COMMAND WORKSPACE */}
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto h-screen">
         {/* Mobile Top Bar */}
         <header className="lg:hidden bg-[#090d16] border-b border-amber-500/20 p-4 flex items-center justify-between">
@@ -452,12 +218,9 @@ export default function SuperAdminDashboardView() {
             </div>
           )}
 
-          {/* ======================================================= */}
-          {/* SECTION 1: SYSTEM OVERVIEW                             */}
-          {/* ======================================================= */}
+          {/* SECTION 1: SYSTEM OVERVIEW */}
           {activeSection === "overview" && (
             <div className="space-y-8 animate-fadeIn">
-              {/* Gold Command Banner */}
               <div className="bg-gradient-to-r from-[#261b09] via-[#33230b] to-[#422d0c] border border-amber-500/40 rounded-3xl p-6 sm:p-8 shadow-[0_0_50px_rgba(251,191,36,0.15)] relative overflow-hidden">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative z-10">
                   <div>
@@ -594,9 +357,7 @@ export default function SuperAdminDashboardView() {
             </div>
           )}
 
-          {/* ======================================================= */}
-          {/* SECTION 2: FACULTY DIRECTORY & 3-DOTS APPROVAL           */}
-          {/* ======================================================= */}
+          {/* SECTION 2: FACULTY DIRECTORY */}
           {activeSection === "faculty" && (
             <div className="animate-fadeIn">
               <UserDirectoryTable
@@ -612,9 +373,7 @@ export default function SuperAdminDashboardView() {
             </div>
           )}
 
-          {/* ======================================================= */}
-          {/* SECTION 3: STUDENT DIRECTORY                            */}
-          {/* ======================================================= */}
+          {/* SECTION 3: STUDENT DIRECTORY */}
           {activeSection === "students" && (
             <div className="animate-fadeIn">
               <UserDirectoryTable
@@ -629,9 +388,7 @@ export default function SuperAdminDashboardView() {
             </div>
           )}
 
-          {/* ======================================================= */}
-          {/* SECTION 4: DYNAMIC ROLES & RBAC CONFIGURATOR            */}
-          {/* ======================================================= */}
+          {/* SECTION 4: DYNAMIC ROLES & RBAC CONFIGURATOR */}
           {activeSection === "roles" && (
             <div className="space-y-8 animate-fadeIn">
               <div className="bg-gradient-to-r from-[#291c0a] via-[#38270b] to-[#45300b] border border-amber-500/40 rounded-3xl p-6 sm:p-8 shadow-[0_0_40px_rgba(251,191,36,0.12)]">
@@ -726,9 +483,7 @@ export default function SuperAdminDashboardView() {
             </div>
           )}
 
-          {/* ======================================================= */}
-          {/* SECTION 5: SECURITY AUDIT STREAM                        */}
-          {/* ======================================================= */}
+          {/* SECTION 5: SECURITY AUDIT STREAM */}
           {activeSection === "audit" && (
             <div className="space-y-8 animate-fadeIn">
               <div className="bg-gradient-to-r from-[#291c0a] via-[#38270b] to-[#45300b] border border-amber-500/40 rounded-3xl p-6 sm:p-8 shadow-[0_0_40px_rgba(251,191,36,0.12)]">

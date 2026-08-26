@@ -55,7 +55,6 @@ export function formatRoleName(roleSlug: string): string {
 export function getRoleBadgeStyle(roleSlug: string): { bg: string; text: string; border: string } {
   switch (roleSlug) {
     case "super_admin":
-    case "admin":
       return { bg: "bg-amber-500/15", text: "text-amber-400", border: "border-amber-400/40" };
     case "faculty":
       return { bg: "bg-purple-500/15", text: "text-purple-400", border: "border-purple-400/40" };
@@ -70,7 +69,7 @@ export function getRoleBadgeStyle(roleSlug: string): { bg: string; text: string;
  * Dynamically resolve the dashboard route path for any role
  */
 export function getRoleDashboardPath(roleSlug: string): string {
-  if (roleSlug === "super_admin" || roleSlug === "admin") return "/dashboard/admin";
+  if (roleSlug === "super_admin") return "/dashboard/super-admin";
   return `/dashboard/${roleSlug}`;
 }
 
@@ -84,7 +83,6 @@ export function getRoleDescription(roleSlug: string): string {
     case "faculty":
       return "Review student proposals, evaluate project submissions, and direct MCA events.";
     case "super_admin":
-    case "admin":
       return "Full platform governance, user role management, system health, and database audits.";
     default:
       return `Access custom privileges, assignments, and tools for ${formatRoleName(roleSlug)}.`;
